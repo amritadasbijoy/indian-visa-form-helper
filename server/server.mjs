@@ -137,6 +137,15 @@ function statusBadge(s) {
   return `<span class="b" style="background:${c}">${esc(s)}</span>`;
 }
 
+// An access code in a read-only box with a Copy button. The admin runs on plain http (Tailscale address), where
+// navigator.clipboard is not available, so it falls back to selecting the box and execCommand('copy').
+function copyBox(code, small = false) {
+  return `<span style="display:inline-flex;gap:6px;align-items:center"><input readonly value="${esc(code)}" onclick="this.select()"
+    style="font:${small ? '13px' : '17px'} ui-monospace,monospace;letter-spacing:1px;width:${small ? '22ch' : '22ch'};padding:${small ? '2px 6px' : '5px 8px'};border:1px solid #c9d1de;border-radius:6px;background:#f8fafc">
+    <button type="button" style="${small ? 'padding:2px 10px;font-size:13px' : ''}" onclick="const i=this.previousElementSibling;const done=()=>{this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy',1500)};
+      const old=()=>{i.select();document.execCommand('copy');done()};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(i.value).then(done,old)}else{old()}">Copy</button></span>`;
+}
+
 async function aiSection(newCodeShown = '') {
   const [codes, settingsSaved, usage] = await Promise.all([load('codes.json', { codes: [] }), load('settings.json', {}), load(`usage-${monthKey()}.json`, { perCode: {}, total: { scans: 0, cost: 0 } })]);
   const st = { ...DEFAULT_AI_SETTINGS, ...settingsSaved };
@@ -144,7 +153,7 @@ async function aiSection(newCodeShown = '') {
   const rows = codes.codes.map(c => {
     const u = usage.perCode[c.id] || { scans: 0, cost: 0 };
     const limit = c.limit ?? st.defaultLimit;
-    return `<tr><td><b>${esc(c.name)}</b><div class="muted">…${esc(c.last4)} · added ${esc(c.createdAt.slice(0, 10))}</div></td>
+    return `<tr><td><b>${esc(c.name)}</b><div class="muted">${c.code ? copyBox(c.code, true) : '…' + esc(c.last4) + ' (made before copying was possible)'} · added ${esc(c.createdAt.slice(0, 10))}</div></td>
       <td>${u.scans} / ${limit}<div class="muted">$${(u.cost || 0).toFixed(3)}${u.lastAt ? ' · last ' + esc(new Date(u.lastAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })) : ''}</div></td>
       <td>${c.paused ? statusBadge('paused') : statusBadge('ok')}</td>
       <td><form method="post" action="/codes/update" style="display:flex;gap:6px;flex-wrap:wrap"><input type="hidden" name="id" value="${esc(c.id)}">
@@ -154,7 +163,7 @@ async function aiSection(newCodeShown = '') {
   }).join('');
   return `<h2>Helper AI (invite only)</h2><div class="card">
 ${keyOk ? '' : '<p class="msg err">No River API key in /opt/ivh/.env: Helper AI cannot answer.</p>'}
-${newCodeShown ? `<p class="msg">New access code (shown only once, send it privately): <b style="font-size:18px;letter-spacing:1px">${esc(newCodeShown)}</b></p>` : ''}
+${newCodeShown ? `<p class="msg">New access code (send it privately): ${copyBox(newCodeShown)}</p>` : ''}
 <p>This month: <b>${usage.total.scans}</b> scans · estimated cost <b>$${(usage.total.cost || 0).toFixed(3)}</b> of $${st.monthlyCapUsd} cap · ${st.enabled ? statusBadge('ok') : statusBadge('paused')}</p>
 <form method="post" action="/codes/new" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input name="name" placeholder="Name (e.g. Rina – sister)" required maxlength="60" style="flex:1;min-width:200px;padding:6px">
 <input name="limit" type="number" min="0" max="1000" value="${st.defaultLimit}" style="width:80px;padding:6px" title="Scans per month"><button class="p">Create access code</button></form>
@@ -266,7 +275,7 @@ const adminServer = http.createServer(async (req, res) => {
       const code = newCode();
       const data = await load('codes.json', { codes: [] });
       const limit = Math.max(0, Math.min(1000, parseInt(form.get('limit'), 10) || 0));
-      data.codes.push({ id: hashCode(code).slice(0, 12), name, hash: hashCode(code), last4: code.slice(-4), limit, paused: false, createdAt: new Date().toISOString() });
+      data.codes.push({ id: hashCode(code).slice(0, 12), name, hash: hashCode(code), code, last4: code.slice(-4), limit, paused: false, createdAt: new Date().toISOString() });
       await save('codes.json', data);
       return asend(res, 200, await adminPage(`Code for ${name} created.`, null, [], code), undefined, { 'Cache-Control': 'no-store' });
     }
