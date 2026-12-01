@@ -576,7 +576,11 @@ async function undertakingDialog(p, media, done, slot) {
   const hospital = draft.profileId === p.id && draft.hospitalId ? await IVH.store.find('hospitals', draft.hospitalId) : null;
   const medical = IVH.profileVisaType(p) === 'medical';
   const hosp = hospital?.name && hospital.name.length <= 28 ? ` AT ${hospital.name}` : '';
-  const d = new Date();
+  // Date: the application's date (latest submitted application or Temporary ID of this applicant, if from the
+  // last 30 days), otherwise today.
+  const [apps, temps] = await Promise.all([IVH.store.list('applications'), IVH.store.list('tempIds')]);
+  const appTime = Math.max(0, ...IVH.applicationsOf(p, apps).map(a => a.submittedAt || a.at || 0), ...tempIdsOf(p, temps).map(x => x.at || 0));
+  const d = new Date(appTime && Date.now() - appTime < 30 * 864e5 ? appTime : Date.now());
   const today = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
   const values = {
     name: IVH.fullName(p).toUpperCase(),

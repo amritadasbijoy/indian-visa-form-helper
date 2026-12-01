@@ -41,7 +41,7 @@ https://indianvisa-bangladesh.nic.in for all Bangladesh missions: Dhaka, Chittag
 | AI hotel finder | ✅ Working | Simulated replies; River answers from memory, Claude uses web search |
 | Pre-flight check before Start | ✅ Working | Panel preview with problem and clean profiles |
 | Application history, final PDF (Print Registered Application), status check (Visa Status Enquiry) | ✅ Built; ⏳ live check | Simulated copies of both pages (field ids from the live site) and of a "submitted" page. Not yet run against a really submitted application: the page after "Verified and Continue" and the real reprint/status responses still need a live check |
-| Visa Undertaking generator (official IVAC form) | ✅ Working | Panel preview: values placed in the official boxes; PDF ~310 KB, download and slot save |
+| Visa Undertaking generator (official IVAC form) | ✅ Working | IVAC's new form of 20-11-2026 ("Address in Bangladesh") since 1.0.78; name printed on the signature line, application date in Place and Date; PDF ~320 KB, download and slot save |
 | Tester package | ✅ `dist/indian-visa-helper-v1.0.43.zip` | Contains the extension and TESTER-GUIDE.md; no keys, no applicant data |
 | Server passport scan (`/api/ocr`, RapidOCR container) | ✅ Live 2026-11-22 | Specimens + 3 real passport scans (identity fields 3/3; spaces sometimes missing in names/addresses) |
 | Helper server (ivh.techistbd.com) | ✅ Live 2026-11-21 (Cloudflare A record `ivh`, DNS only; HTTPS certificate by Caddy) | Site check passed on all 4 public pages; admin over Tailscale tested; field-map download tested against a local copy of the server |
@@ -181,7 +181,7 @@ extension/
   lib/ai-scan.js           AI passport scan (schema, prompt, MRZ cross-check)
   lib/ai-hotels.js         AI hotel finder
   lib/image-tools.js       photo crop, PDF building and size targeting
-  lib/undertaking.js       fills the official IVAC Visa Undertaking Form (assets/ivac-visa-undertaking.pdf)
+  lib/undertaking.js       fills the official IVAC Visa Undertaking Form (assets/ivac-visa-undertaking.pdf, IVAC's 20-11-2026 version)
   assets/                  bundled official forms
   lib/{pdfjs,tesseract,anthropic}/   vendored libraries (npm run vendor)
 tools/

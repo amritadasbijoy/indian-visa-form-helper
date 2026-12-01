@@ -3,6 +3,11 @@
 The version is in `extension/manifest.json` and shows in the side panel header and the floating panel on the visa site.
 After reloading the extension in `chrome://extensions`, check that the number matches.
 
+## 1.0.78 — 2026-12-01
+- Visa Undertaking: IVAC's new form (ivacbd.com → Other Forms, version of 20-11-2026; the address row is now "Address in Bangladesh").
+- The applicant's name is printed on the signature line, to sign above it.
+- The date is the application's date (latest submitted application or Temporary ID of the applicant in the last 30 days), otherwise today.
+
 ## 1.0.77 — 2026-11-24
 - Dates in the application history, Temporary IDs and sync status now show as DD/MM/YYYY (time in 24 hours), like the rest of the panel, instead of following the computer's language (e.g. 11/18/2026).
 - Store: five new screenshots (`store/screenshots/1–5.png`: Start, passport scan, family address and dates, application history, Bangla) and a bolder small promo tile (`store/promo-440x280.png`).
